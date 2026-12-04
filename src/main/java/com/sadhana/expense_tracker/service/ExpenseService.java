@@ -1,5 +1,5 @@
 package com.sadhana.expense_tracker.service;
-
+import java.time.YearMonth;
 import com.sadhana.expense_tracker.model.Expense;
 import com.sadhana.expense_tracker.repository.ExpenseRepository;
 import org.springframework.http.HttpStatus;
@@ -11,6 +11,17 @@ import java.util.List;
 @Service
 public class ExpenseService {
 
+    public List<Expense> getByCategory(String category) {
+    return repository.findByCategoryIgnoreCase(category);
+}
+
+public double getMonthlyTotal(int year, int month) {
+    YearMonth ym = YearMonth.of(year, month);
+    return repository.findByDateBetween(ym.atDay(1), ym.atEndOfMonth())
+            .stream()
+            .mapToDouble(Expense::getAmount)
+            .sum();
+}
     private final ExpenseRepository repository;
 
     public ExpenseService(ExpenseRepository repository) {
