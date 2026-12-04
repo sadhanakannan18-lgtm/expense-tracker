@@ -2,6 +2,7 @@ package com.sadhana.expense_tracker.controller;
 
 import com.sadhana.expense_tracker.model.Expense;
 import com.sadhana.expense_tracker.service.ExpenseService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,8 +23,13 @@ public class ExpenseController {
     }
 
     @PostMapping
-    public Expense add(@RequestBody Expense expense) {
+    public Expense add(@Valid @RequestBody Expense expense) {
         return service.add(expense);
+    }
+
+    @PutMapping("/{id}")
+    public Expense update(@PathVariable Long id, @Valid @RequestBody Expense expense) {
+        return service.update(id, expense);
     }
 
     @DeleteMapping("/{id}")
