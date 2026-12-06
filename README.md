@@ -8,7 +8,8 @@ A REST API to track daily expenses, built with Java and Spring Boot.
 - Get total spending for a month
 - Input validation with clear error messages
 ## Screenshot
-![App screenshot](c:\Users\Sadhana\OneDrive\Gambar\Screenshots\screenshot.png.png)
+![App screenshot](screenshot.png.png)
+
 
 ## Tech Stack
 - Java 25
