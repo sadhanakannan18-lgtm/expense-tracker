@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expense Tracker</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 760px; margin: 30px auto; padding: 0 16px; background: #f5f6fa; color: #222; }
+  h1 { text-align: center; }
+  .card { background: #fff; padding: 16px; border-radius: 8px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  input, button { padding: 8px; font-size: 14px; }
+  button { cursor: pointer; border: 0; border-radius: 4px; background: #4a6cf7; color: #fff; }
+  button.del { background: #e74c3c; padding: 4px 10px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  #error { color: #c0392b; margin-top: 8px; }
+  #total { font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>Expense Tracker</h1>
+
+<div class="card">
+  <form id="form">
+    <input id="title" placeholder="Title">
+    <input id="amount" type="number" step="0.01" placeholder="Amount">
+    <input id="category" placeholder="Category">
+    <input id="date" type="date">
+    <button type="submit" style="grid-column: span 2;">Add Expense</button>
+  </form>
+  <div id="error"></div>
+</div>
+
+<div class="card">
+  <div class="row">
+    <input id="filter" placeholder="Filter by category">
+    <button onclick="filterByCategory()">Filter</button>
+    <button onclick="loadAll()">Show all</button>
+  </div>
+  <p>Month total: <span id="total">-</span></p>
+</div>
+
+<div class="card">
+  <table>
+    <thead><tr><th>Title</th><th>Amount</th><th>Category</th><th>Date</th><th></th></tr></thead>
+    <tbody id="list"></tbody>
+  </table>
+</div>
+
+<script>
+const API = '/api/expenses';
+
+function render(expenses) {
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  expenses.forEach(e => {
+    const tr = document.createElement('tr');
+    [e.title, e.amount, e.category, e.date].forEach(v => {
+      const td = document.createElement('td');
+      td.textContent = v;
+      tr.appendChild(td);
+    });
+    const td = document.createElement('td');
+    const btn = document.createElement('button');
+    btn.textContent = 'Delete';
+    btn.className = 'del';
+    btn.onclick = () => deleteExpense(e.id);
+    td.appendChild(btn);
+    tr.appendChild(td);
+    list.appendChild(tr);
+  });
+}
+
+async function loadAll() {
+  const res = await fetch(API);
+  render(await res.json());
+  loadTotal();
+}
+
+async function filterByCategory() {
+  const c = document.getElementById('filter').value.trim();
+  if (!c) return loadAll();
+  const res = await fetch(API + '/category/' + encodeURIComponent(c));
+  render(await res.json());
+}
+
+async function loadTotal() {
+  const now = new Date();
+  const res = await fetch(API + '/total?year=' + now.getFullYear() + '&month=' + (now.getMonth() + 1));
+  const data = await res.json();
+  document.getElementById('total').textContent = '₹' + data.total;
+}
+
+async function deleteExpense(id) {
+  await fetch(API + '/' + id, { method: 'DELETE' });
+  loadAll();
+}
+
+document.getElementById('form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const error = document.getElementById('error');
+  error.textContent = '';
+  const body = {
+    title: document.getElementById('title').value,
+    amount: document.getElementById('amount').value === '' ? null : Number(document.getElementById('amount').value),
+    category: document.getElementById('category').value,
+    date: document.getElementById('date').value || null
+  };
+  const res = await fetch(API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (res.status === 400) {
+    const errs = await res.json();
+    error.textContent = Object.values(errs).join(' | ');
+    return;
+  }
+  document.getElementById('form').reset();
+  loadAll();
+});
+
+loadAll();
+</script>
+</body>
+</html>
