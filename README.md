@@ -3,7 +3,7 @@
 A REST API to track daily expenses, built with Java and Spring Boot.
 
 ## Features
-- Add, view, update and delete expenses
+- Add, view, update and delete expense
 - Filter expenses by category
 - Get total spending for a month
 - Input validation with clear error messages
