@@ -17,7 +17,7 @@ A REST API to track daily expenses, built with Java and Spring Boot.
 - Spring Data JPA (Hibernate)
 - MySQL 8
 - Maven
-
+-
 ## API Endpoints
 
 | Method | Endpoint | Description |
